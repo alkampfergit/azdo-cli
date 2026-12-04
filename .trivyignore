@@ -4,3 +4,9 @@
 #
 # # Reason: dev-only, not reachable from the shipped CLI. Review by 2027-01-01.
 # CVE-0000-00000
+
+# Reason: LGPL-3.0-only on eslint-plugin-sonarjs and
+# @sonarsource/analyzer-commons-configurations. Dev-only (local Sonar check),
+# never bundled or published, so the LGPL does not apply to the shipped CLI.
+# Review by 2027-06-01.
+LGPL-3.0-only
