@@ -160,7 +160,7 @@ export function isNewer(latest: string, current: string): boolean {
  * NEVER blocks beyond the bounded fetch, NEVER writes to stdout/stderr itself.
  */
 export async function getUpdateNotice(
-  opts?: { enabled?: boolean } & UpdateCheckDeps,
+  opts: { enabled?: boolean } & UpdateCheckDeps = {},
 ): Promise<string | null> {
   try {
     const {
@@ -171,7 +171,7 @@ export async function getUpdateNotice(
       fetchLatest = defaultFetchLatest,
       isTTY = () => Boolean(process.stderr.isTTY),
       currentVersion = runningVersion,
-    } = opts ?? {};
+    } = opts;
 
     // Suppression guards first — no cache read, no fetch (C1, C2).
     if (enabled === false) return null;

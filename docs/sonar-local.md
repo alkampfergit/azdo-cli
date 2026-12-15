@@ -217,6 +217,9 @@ in `src/`, at the same lines, plus one extra finding.
   cause is typing: Automatic Analysis runs without `node_modules`, so the type of values that come from Node APIs is
   unknown there, and a type-aware rule stays silent. Check such a finding before you change the code. Do not hide it
   with a suppression comment.
+- **Test-file rules.** SonarCloud runs `S2187` (`sonarjs/no-empty-test-file`) only on test files. Since
+  `eslint-plugin-sonarjs` 4.2.3 the rule no longer checks for that itself, so `eslint.sonar.config.js` turns it off for
+  `src/`, which has no test files.
 - **Missing rules.** The skipped rules are never checked. A pass does not guarantee a green quality gate.
 - **`NOSONAR`.** SonarCloud honours `// NOSONAR` comments. The local check does not. This repository has none in `src/`.
 - **Not computed.** The quality gate also uses the review of Security Hotspots and the maintainability ratings. The local

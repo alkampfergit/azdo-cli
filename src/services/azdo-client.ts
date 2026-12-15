@@ -618,8 +618,8 @@ function toIdentity(ref: AzdoIdentityRef | undefined): WorkItemIdentity | null {
 
 const PULL_REQUEST_ARTIFACT = /^vstfs:\/\/\/Git\/PullRequestId\/(.+)$/i;
 
-export function mapRelations(relations?: AzdoRelation[]): WorkItemRelationEntry[] {
-  return (relations ?? []).map((r) => {
+export function mapRelations(relations: AzdoRelation[] = []): WorkItemRelationEntry[] {
+  return relations.map((r) => {
     const entry: WorkItemRelationEntry = { rel: r.rel, name: r.attributes?.name ?? null, url: r.url };
     const workItemMatch = /\/workItems\/(\d+)$/i.exec(r.url);
     if (workItemMatch) entry.workItemId = Number(workItemMatch[1]);
