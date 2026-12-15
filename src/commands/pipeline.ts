@@ -976,9 +976,9 @@ function createPipelineTestsCommand(): Command {
 // pipeline start <def_id>
 // ---------------------------------------------------------------------------
 
-function parseParameters(values: string[] | undefined): Record<string, string> | null {
+function parseParameters(values: string[] = []): Record<string, string> | null {
   const result: Record<string, string> = {};
-  for (const entry of values ?? []) {
+  for (const entry of values) {
     const eq = entry.indexOf('=');
     if (eq <= 0) {
       return null;
