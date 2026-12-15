@@ -26,6 +26,11 @@ export default [
       "sonar-local": sonarLocal,
     },
     linterOptions: { reportUnusedDisableDirectives: "off" },
-    rules,
+    rules: {
+      ...rules,
+      // SonarCloud runs S2187 only on test files, and src/ has none. Since eslint-plugin-sonarjs
+      // 4.2.3 the rule no longer checks this itself and flags every source file.
+      "sonarjs/no-empty-test-file": "off",
+    },
   },
 ];
