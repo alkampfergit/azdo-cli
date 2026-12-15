@@ -27,7 +27,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@napi-rs/keyring": "^1.3.0",
+    "@napi-rs/keyring": "^2.1.3",
     "@primno/dpapi": "^2.0.1",
     "commander": "^15.1.0",
     "fflate": "^0.8.3",
