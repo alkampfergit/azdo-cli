@@ -37,7 +37,7 @@ Run `npm run sonar:local` before every commit that touches `src/`, and fix what 
 
 ## Code Style
 
-TypeScript 5.x (strict mode) on Node.js LTS: follow standard conventions. Prefer minimal, targeted edits that preserve the existing CLI structure.
+TypeScript 6.x (strict mode) on Node.js LTS (22.12+): follow standard conventions. Prefer minimal, targeted edits that preserve the existing CLI structure.
 
 ## Working Defaults
 
@@ -100,7 +100,7 @@ bd close <id>         # Complete work
 
 ## Active Technologies
 
-- TypeScript 5.x (strict mode) on Node.js LTS; commander.js (CLI framework); native `fetch` (HTTP); `node:child_process` for git
+- TypeScript 6.x (strict mode) on Node.js LTS (22.12+); commander.js (CLI framework); native `fetch` (HTTP); `node:child_process` for git
 - `@napi-rs/keyring` (OS credential store: Windows Credential Manager, macOS Keychain, Linux Secret Service), `@primno/dpapi` (Windows DPAPI)
 - `node-html-markdown` (HTML to Markdown), `fflate` and `jimp` (attachments and images)
 - Storage: `~/.azdo/config.json` for settings; credentials in the OS store. Everything else goes to the Azure DevOps API.

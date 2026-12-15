@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js LTS (20+)
+- Node.js LTS, 22.12 or later (commander 15, vitest 5 and tsup 9 require it)
 - npm
 
 ## Setup
