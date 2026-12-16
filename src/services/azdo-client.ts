@@ -1,6 +1,7 @@
 import type {
   AddWorkItemCommentResult,
   DeleteWorkItemCommentResult,
+  DeleteWorkItemResult,
   UpdateWorkItemCommentResult,
   AuthCredential,
   WorkItem,
@@ -948,6 +949,47 @@ export async function applyWorkItemPatch(
   });
 
   return readWriteResponse(response, 'UPDATE_REJECTED');
+}
+
+interface AzdoWorkItemDeleteResponse {
+  id?: number;
+  deletedBy?: string | null;
+  deletedDate?: string | null;
+}
+
+/**
+ * Moves a work item to the recycle bin (`DELETE .../wit/workitems/{id}`
+ * without `destroy`), so it can still be restored. Permanent deletion is
+ * deliberately not exposed.
+ */
+export async function deleteWorkItem(
+  context: AzdoContext,
+  id: number,
+  cred: AuthCredential,
+): Promise<DeleteWorkItemResult> {
+  const url = buildWorkItemUrl(context, id);
+  const response = await fetchWithErrors(url.toString(), {
+    method: 'DELETE',
+    headers: authHeaders(cred),
+  });
+
+  if (!response.ok) {
+    throw httpError(response);
+  }
+
+  let data: AzdoWorkItemDeleteResponse | null = null;
+  try {
+    data = (await response.json()) as AzdoWorkItemDeleteResponse | null;
+  } catch {
+    // An empty or non-JSON body still means the delete succeeded.
+  }
+
+  return {
+    workItemId: data?.id ?? id,
+    recycleBin: true,
+    deletedBy: data?.deletedBy ?? null,
+    deletedDate: data?.deletedDate ?? null,
+  };
 }
 
 export async function downloadAttachment(url: string, cred: AuthCredential): Promise<ArrayBuffer> {
