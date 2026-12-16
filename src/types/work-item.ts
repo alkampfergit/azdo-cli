@@ -172,6 +172,14 @@ export interface DeleteWorkItemCommentResult {
   deleted: true;
 }
 
+export interface DeleteWorkItemResult {
+  workItemId: number;
+  /** Always `true`: the item went to the recycle bin and can be restored. */
+  recycleBin: true;
+  deletedBy: string | null;
+  deletedDate: string | null;
+}
+
 export interface ParsedField {
   refName: string;
   value: string | null;

@@ -18,6 +18,7 @@
 | `azdo pipeline <subcommand>` | Inspect and operate Azure DevOps pipelines | `list`, `get-runs`, `wait`, `get-run-detail`, `logs`, `artifacts`, `artifact-download`, `tests`, `start`, `--filter`, `--limit`, `--branch`, `--commit`, `--pr`, `--timeout`, `--poll-interval`, `--log-id`, `--head`, `--no-progress`, `--path`, `--progress`, `--parameter`, `--json`, `--org`, `--project` |
 | `azdo download-attachment <id> <filename>` | Download a work item attachment | `--output <dir>`, `--org`, `--project` |
 | `azdo add-attachment <id> <file>` | Attach a local file to a work item | `--comment <text>`, `--org`, `--project` |
+| `azdo delete <id>` | Delete a work item — moves it to the recycle bin, restorable (prompts unless `--yes`) | `--yes`, `--json`, `--org`, `--project` |
 | `azdo delete-attachment <id> <filename>` | Remove a work item attachment (prompts unless `--yes`) | `--id <guid>`, `--yes`, `--org`, `--project` |
 | `azdo relations <subcommand>` | Work item link relations — see [Work item relations](#work-item-relations) | `types`, `add <type> <id1> <id2>`, `remove <type> <id1> <id2>`, `list <id>`, `--json`, `--org`, `--project` |
 | `azdo config <subcommand>` | Manage saved settings | `set [--org]`, `get [--org]`, `unset [--org]`, `list`, `org-copy`, `org-move`, `org-delete`, `wizard`, `--json` |
@@ -556,6 +557,21 @@ azdo comments delete 12345 987 --json
 
 Both fail with exit 1 and nothing on stdout when the comment does not exist (`Comment N not found on work item M in org/project.`) or on 401/403/400 (server message included).
 
+## Deleting a work item
+
+```bash
+azdo delete 12345              # prompts for confirmation
+azdo delete 12345 --yes        # no prompt (required when stdin is not a TTY)
+azdo delete 12345 --yes --json
+```
+
+**`azdo delete <id>`**
+- Moves the work item to the Azure DevOps **recycle bin** (`DELETE .../wit/workitems/{id}`, without `destroy`); it can be restored from the recycle bin in the web UI
+- Permanent deletion is **not** supported by the CLI
+- Asks `[y/N]` on a TTY; `-y, --yes` skips the prompt and is **required** in a non-interactive shell (without it the command exits 1 and deletes nothing)
+- Needs the *Delete work items in this project* permission and a token with the **Work Items (Read & Write)** scope
+- Prints `Moved work item #N to the recycle bin`; an unknown id or a missing permission fails with exit 1 and nothing on stdout
+
 ## Work item attachments
 
 ```bash
@@ -776,6 +792,19 @@ a value Azure DevOps may omit is emitted as `null`.
 
 Commands **without** `--json`: `get-item`, `get-md-field`, `download-attachment`, `add-attachment`,
 `delete-attachment`, `auth token`, `auth login`, `auth logout`, `config org-copy|org-move|org-delete|wizard`.
+
+### Work item delete
+
+`azdo delete <id> --json`:
+
+```jsonc
+{
+  "workItemId": 12345,
+  "recycleBin": true,                      // always true: permanent delete is not offered
+  "deletedBy": "Alice <alice@contoso.com>", // null when Azure DevOps omits it
+  "deletedDate": "2026-12-16T14:30:00Z"     // null when Azure DevOps omits it
+}
+```
 
 ### Pull requests
 
