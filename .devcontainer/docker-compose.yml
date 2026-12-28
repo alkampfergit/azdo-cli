@@ -8,10 +8,13 @@ services:
       # Windows) has the wrong native binaries and must not be shared.
       - azdo-node-modules:/workspaces/azdo-cli/node_modules
     environment:
-      # Only a placeholder reaches the app. Caddy replaces Authorization with
-      # the PAT it fetched from Key Vault (see caddy/fetch-pat.sh).
+      # Only placeholders reach the app. Caddy replaces the Authorization header
+      # with the real PAT or Claude token that caddy/fetch-secrets.sh stored from
+      # Key Vault. Never put a real token in this file: it is committed to git.
       AZDO_PAT: devcontainer-proxy
       AZDO_API_BASE_URL: http://caddy:8080/azdo
+      ANTHROPIC_BASE_URL: http://caddy:8080/claude
+      CLAUDE_CODE_OAUTH_TOKEN: devcontainer-proxy
       # Not secret: the reference repository and pull request the integration
       # tests use (the other test variables have defaults in the test helpers).
       # Same values the integration helpers default to; the cleanup script has none.
@@ -34,7 +37,8 @@ services:
       - azdo-proxy:/run/azdo
     tmpfs:
       # Azure CLI state: memory only, so an account-wide token never reaches
-      # disk or survives the container. Only the limited-scope PAT is persisted.
+      # disk or survives the container. Only the PAT and the Claude token are
+      # persisted, in the azdo-proxy volume.
       - /home/caddy/.azure:uid=10001,gid=10001,mode=0700
 
 volumes:

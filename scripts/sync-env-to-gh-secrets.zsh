@@ -88,6 +88,12 @@ ensure_tooling() {
   }
 }
 
+# Keys that never become GitHub Actions secrets, even when named explicitly. The
+# Claude subscription token lives in the .env only for the devcontainer's Caddy
+# proxy (see docs/development.md).
+typeset -a never_sync_keys
+never_sync_keys=(CLAUDE_CODE_OAUTH_TOKEN)
+
 main() {
   local env_file repo key value parsed count
   local -a selected_keys
@@ -112,6 +118,11 @@ main() {
     value="${parsed#*$'\t'}"
 
     if (( ${#selected_keys[@]} > 0 )) && [[ ${selected_keys[(Ie)$key]} -eq 0 ]]; then
+      continue
+    fi
+
+    if [[ ${never_sync_keys[(Ie)$key]} -gt 0 ]]; then
+      print "Skipping $key: it is never synced to GitHub Actions secrets."
       continue
     fi
 

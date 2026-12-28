@@ -52,14 +52,17 @@ dropping `--no-build`.
 The dev container is a Compose project with two services:
 
 - `app`: the workspace you work in. It never holds a real PAT. Its environment
-  has the placeholder `AZDO_PAT=devcontainer-proxy`,
-  `AZDO_API_BASE_URL=http://caddy:8080/azdo`, and the non-secret test settings
+  has the placeholders `AZDO_PAT=devcontainer-proxy`,
+  `AZDO_API_BASE_URL=http://caddy:8080/azdo`, `ANTHROPIC_BASE_URL=http://caddy:8080/claude`
+  and `CLAUDE_CODE_OAUTH_TOKEN=devcontainer-proxy`, and the non-secret test settings
   `AZDO_REPO` and `AZDO_PR_ID`. `node_modules` lives in a named volume, so the
   host's native binaries are never shared with the container.
 - `caddy`: a proxy built from `.devcontainer/caddy/Dockerfile` (Caddy plus the
-  Azure CLI), running as an unprivileged user. It holds the real PAT and
-  forwards Azure DevOps REST calls to `dev.azure.com`, `vssps.dev.azure.com`
-  and legacy `<org>.visualstudio.com` attachment URLs. The Caddyfile is baked
+  Azure CLI), running as an unprivileged user. It holds the real PAT and the
+  Claude subscription token. It forwards Azure DevOps REST calls to
+  `dev.azure.com`, `vssps.dev.azure.com` and legacy `<org>.visualstudio.com`
+  attachment URLs, and only `/claude/v1/messages` and `count_tokens` to
+  `api.anthropic.com`. The Caddyfile is baked
   into the image, not mounted from the workspace: the `app` container can write
   the workspace, and a mounted config could be edited to expose the PAT on the
   next reload. After changing `.devcontainer/Caddyfile` or the scripts, rebuild:
@@ -74,17 +77,20 @@ general egress proxy. When the app sends the placeholder PAT, Caddy swaps in the
 real one; any other credential, such as the invalid PATs the tests send on
 purpose, is forwarded unchanged.
 
-After the container is created, fetch the PAT once. The command runs inside the
-`caddy` container, reads the same Key Vault secret as `scripts/get-secret.sh`,
-keeps only `AZDO_PAT`, and reloads Caddy. It starts a device-code `az login`
-each time and always runs `az logout` when it ends (also on SIGTERM, SIGINT or
+After the container is created, fetch the secrets once. The command runs inside
+the `caddy` container, reads the same Key Vault secret as `scripts/get-secret.sh`,
+keeps `AZDO_PAT` and `CLAUDE_CODE_OAUTH_TOKEN`, and reloads Caddy. Nothing is
+written unless both are present and valid. It
+starts a device-code `az login` each time and always runs `az logout` when it ends (also on SIGTERM, SIGINT or
 SIGHUP), because the Azure token cache is a credential for your whole account
 while the PAT is limited to its scopes. The Azure CLI state lives on a `tmpfs`,
-so it is never written to disk or kept across container recreation. It never prints the PAT. The stored PAT survives container restarts, so
-you only need to run it again when the PAT in the vault changes or expires:
+so it is never written to disk or kept across container recreation. It never
+prints either secret. The stored secrets survive container restarts, so
+you only need to run it again when the PAT or the Claude token in the vault
+changes or expires:
 
 ```bash
-docker compose -p azdo-cli_devcontainer -f .devcontainer/docker-compose.yml exec caddy fetch-pat.sh
+docker compose -p azdo-cli_devcontainer -f .devcontainer/docker-compose.yml exec caddy fetch-secrets.sh
 ```
 
 Then run the integration tests
@@ -97,6 +103,26 @@ instead. Any other proxy error always fails it. The config and
 credential-store tests need no Azure DevOps access and run in their own vitest
 project (`integration-local`) without the probe. `scripts/cleanup-test-items.zsh`
 also honours `AZDO_API_BASE_URL`. The Compose project name is `azdo-cli_devcontainer`.
+
+**Claude Code** runs through the same proxy, so the subscription token stays in
+the `caddy` container. Create the token once, on a machine with a browser, with
+`claude setup-token`; it is printed, not saved. Add it to the `.env` secret
+(`azdo-cli-dotenv`) as `CLAUDE_CODE_OAUTH_TOKEN=<token>`. `fetch-secrets.sh`
+reads it from there alongside `AZDO_PAT`, so one secret and one fetch cover both.
+
+That choice has two consequences. `get-secret.sh` writes the token into the
+host's `../.env`, so that file is now a plaintext subscription credential: keep
+it private and never commit it. The azdo CLI reads only `AZDO_PAT` from that
+file. `scripts/sync-env-to-gh-secrets.zsh` skips this key, even when it is named
+explicitly, so the token never becomes a GitHub Actions secret. Do not strip the
+key from the host copy to avoid the first point: `set-secret.sh` uploads that
+file back, and the vault would lose the token.
+
+Do not run `/login` inside the `app` container. It writes the full subscription
+login to `~/.claude/.credentials.json`, where the unattended `do-work` cron can
+read it. If that file exists, run `/logout` there and delete it. The placeholder
+`CLAUDE_CODE_OAUTH_TOKEN` takes precedence over a stored login, but it does not
+remove the file.
 
 Without VS Code, the `@devcontainers/cli` npm package drives the same setup:
 

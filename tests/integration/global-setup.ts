@@ -7,7 +7,7 @@ const NOT_AUTHENTICATED = new Set([200, 203, 302, 401, 403]);
 
 /**
  * In the dev container the tests carry only a placeholder PAT and Caddy adds
- * the real one. Until `fetch-pat.sh` has stored it, every live request would
+ * the real one. Until `fetch-secrets.sh` has stored it, every live request would
  * fail with an authentication error, so probe once. When the proxy cannot
  * authenticate or is unreachable, warn and blank the PAT: the live suites then
  * skip like they do without credentials (`SKIP_AZDO`), so `npm test` still
@@ -48,7 +48,7 @@ export default async function setup(): Promise<void> {
 
   skipOrFail(
     `[integration] proxy did not authenticate (HTTP ${status}); ` +
-      'check the Caddy PAT and run fetch-pat.sh in the caddy container (docs/development.md).',
+      'check the Caddy PAT and run fetch-secrets.sh in the caddy container (docs/development.md).',
   );
 }
 

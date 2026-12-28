@@ -1,7 +1,8 @@
 #!/bin/sh
-# Start Caddy. The PAT is not required to boot: until fetch-pat.sh has stored
-# one, the proxy forwards an empty credential and Azure DevOps answers 401.
+# Start Caddy. No secret is needed to boot: until fetch-secrets.sh has stored
+# them, the proxy forwards empty credentials and the APIs answer 401.
 set -eu
 mkdir -p /run/azdo
 [ -f /run/azdo/proxy-auth ] || : > /run/azdo/proxy-auth
+[ -f /run/azdo/claude-token ] || : > /run/azdo/claude-token
 exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
