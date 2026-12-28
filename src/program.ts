@@ -19,6 +19,7 @@ import { createDownloadAttachmentCommand } from "./commands/download-attachment.
 import { createAddAttachmentCommand } from "./commands/add-attachment.js";
 import { createDeleteAttachmentCommand } from "./commands/delete-attachment.js";
 import { createRelationsCommand } from "./commands/relations.js";
+import { createDeleteCommand } from "./commands/delete.js";
 import { commandPathOf, getUpdateNotice, skipsUpdateCheck } from "./services/update-check.js";
 import { initTraceWriter } from "./services/trace-writer.js";
 
@@ -54,6 +55,7 @@ export function createProgram(): Command {
   program.addCommand(createAddAttachmentCommand());
   program.addCommand(createDeleteAttachmentCommand());
   program.addCommand(createRelationsCommand());
+  program.addCommand(createDeleteCommand());
 
   program.showHelpAfterError();
 
